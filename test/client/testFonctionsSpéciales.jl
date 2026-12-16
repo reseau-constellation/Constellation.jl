@@ -190,11 +190,6 @@ avecServeurTest() do port, codeSecret
 
         DataFrames.select!(donnéesRéseau, circshift(names(référence), 1))
         DataFrames.select!(référence, circshift(names(référence), 1))
-        print("\n\n")
-        print(référence)
-        print("\n\n")
-        print(donnéesRéseau)
-        print("\n\n")
 
         @test isequal(donnéesRéseau, référence)
     end
