@@ -238,20 +238,16 @@ function obtDonnéesTableauBd(client::Client, idBd::AbstractString, idTableau::A
 end
 
 function obtDonnéesTableauNuée(
-    client::Client, 
-    idNuée::AbstractString, 
-    clefTableau::AbstractString, 
-    langues::Vector{String} = String[], 
+    client::Client,
+    idNuée::AbstractString,
+    idTableau::AbstractString,
+    langues::Vector{String} = String[],
 )
     donnéesNuée = suivreUneFois(
         client,
         "nuées.tableaux.suivreDonnéesExportation",
-        Dict([
-            ("idStructure", idNuée), 
-            ("clefTableau", clefTableau), 
-            ("langues", langues), 
-        ]),
-        attendreStable(1)
+        Dict([("idStructure", idNuée), ("idTableau", idTableau), ("langues", langues)]),
+        attendreStable(1),
     )
 
     donnéesÀTableau(donnéesNuée["données"])
