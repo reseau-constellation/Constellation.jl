@@ -67,6 +67,7 @@ avecServeurTest() do port, codeSecret
         x = Constellation.action(
             client, 
             "bds.tableaux.ajouterÉléments", Dict([
+                ("idStructure", idBd),
                 ("idTableau", idTableau), 
                 ("éléments", [Dict([(idColPrécip, 4), (idColTempé, 14.5)])])
             ])
@@ -97,7 +98,7 @@ avecServeurTest() do port, codeSecret
 
         idNuée = Constellation.action(client, "nuées.créerNuée")
         idTableau = "tableau principal"
-        Constellation.action(client, "nuées.ajouterTableau", Dict([("idStructure", idNuée), ("idTableau", idTableau)]))
+        Constellation.action(client, "nuées.ajouterTableau", Dict([("idNuée", idNuée), ("idTableau", idTableau)]))
 
         idVarPrécip = Constellation.action(
             client, "variables.créerVariable", Dict([("catégorie", "numérique")])
@@ -112,11 +113,11 @@ avecServeurTest() do port, codeSecret
         )
         idColPrécip = Constellation.action(
             client, 
-            "nuées.tableaux.ajouterColonne", Dict([("idStructure", idStructure), ("idTableau", idTableau), ("idVariable", idVarPrécip)])
+            "nuées.tableaux.ajouterColonne", Dict([("idStructure", idNuée), ("idTableau", idTableau), ("idVariable", idVarPrécip)])
         )
         idColTempé = Constellation.action(
             client, 
-            "nuées.tableaux.ajouterColonne", Dict([("idStructure", idStructure), ("idTableau", idTableau), ("idVariable", idVarTempé)])
+            "nuées.tableaux.ajouterColonne", Dict([("idStructure", idNuée), ("idTableau", idTableau), ("idVariable", idVarTempé)])
         )
         sleep(2)
         

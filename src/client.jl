@@ -242,16 +242,14 @@ function obtDonnéesTableauNuée(
     idNuée::AbstractString, 
     clefTableau::AbstractString, 
     langues::Vector{String} = String[], 
-    nRésultatsDésirés::Int = 1000
 )
     donnéesNuée = suivreUneFois(
         client,
-        "nuées.suivreDonnéesExportationTableau",
+        "nuées.tableaux.suivreDonnéesExportation",
         Dict([
-            ("idNuée", idNuée), 
+            ("idStructure", idNuée), 
             ("clefTableau", clefTableau), 
             ("langues", langues), 
-            ("nRésultatsDésirés", nRésultatsDésirés)
         ]),
         attendreStable(1)
     )
