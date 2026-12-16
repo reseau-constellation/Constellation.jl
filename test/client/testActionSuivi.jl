@@ -4,7 +4,7 @@ avecServeurTest() do port, codeSecret
     Constellation.avecClient(port, codeSecret) do client
         
         # Action sans arguments
-        idCompte = Constellation.action(client, "obtIdCompte")
+        idCompte = Constellation.action(client, "compte.obtIdCompte")
         @test occursin("orbitdb", idCompte)
 
         # Action avec arguments
@@ -12,29 +12,29 @@ avecServeurTest() do port, codeSecret
         @test occursin("orbitdb", idBd)
 
         # Fonction suivi
-        idTableau = Constellation.action(client, "bds.ajouterTableauBd", Dict([("idBd", idBd)]))
-        Constellation.action(client, "bds.sauvegarderNomsBd", Dict([("idBd", idBd), ("noms", Dict([("fr", "Météo"), ("த", "காலநிலை")]))]))
+        idTableau = Constellation.action(client, "bds.ajouterTableau", Dict([("idBd", idBd)]))
+        Constellation.action(client, "bds.sauvegarderNoms", Dict([("idBd", idBd), ("noms", Dict([("fr", "Météo"), ("த", "காலநிலை")]))]))
         
         dicNoms = Dict([])
-        réponse = Constellation.suivre(client, "bds.suivreNomsBd", Dict([("idBd", idBd)])) do noms
+        réponse = Constellation.suivre(client, "bds.suivreNoms", Dict([("idBd", idBd)])) do noms
             dicNoms = noms
         end
         sleep(2)
         @test dicNoms["fr"] == "Météo" && dicNoms["த"] == "காலநிலை"
         
         # Suivi reste réactif
-        Constellation.action(client, "bds.sauvegarderNomsBd", Dict([("idBd", idBd), ("noms", Dict([("es", "Meteo")]))]))
+        Constellation.action(client, "bds.sauvegarderNoms", Dict([("idBd", idBd), ("noms", Dict([("es", "Meteo")]))]))
         sleep(2)
         @test dicNoms["es"] == "Meteo"
         
-        réponse["fOublier"]()  # Annuler suivi
+        réponse["oublier"]()  # Annuler suivi
         
-        # Suivi n'est plus réactif après `fOublier()`
-        Constellation.action(client, "bds.sauvegarderNomsBd", Dict([("idBd", idBd), ("noms", Dict([("हिं", "मौसम")]))]))
+        # Suivi n'est plus réactif après `oublier()`
+        Constellation.action(client, "bds.sauvegarderNoms", Dict([("idBd", idBd), ("noms", Dict([("हिं", "मौसम")]))]))
         @test !haskey(dicNoms, "हिं")
 
         # Suivi une seule fois
-        nomsUneFois = Constellation.suivreUneFois(client, "bds.suivreNomsBd", Dict([("idBd", idBd)]))
+        nomsUneFois = Constellation.suivreUneFois(client, "bds.suivreNoms", Dict([("idBd", idBd)]))
         @test nomsUneFois["हिं"] == "मौसम"
 
         # Erreur si la fonction n'existe pas

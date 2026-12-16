@@ -142,9 +142,9 @@ function suivre(
     retour = wait(suiviPrêt)
 
     # Rendre fonction oublier
-    function fOublier()
+    function oublier()
         requèteOublier = Dict([
-            ("type", "retour"), ("idRequête", idRequête), ("fonction", "fOublier")
+            ("type", "retour"), ("idRequête", idRequête), ("fonction", "oublier")
         ])
         write(client.ws, JSON.json(requèteOublier))
         oublierÉcoute()
@@ -159,8 +159,8 @@ function suivre(
     end
 
     merge(
-        Dict([("fOublier", fOublier)]), 
-        retour === nothing ? Dict([]) : Dict(fn=>générerFRéponse(fn) for fn in retour if fn != "fOublier")
+        Dict([("oublier", oublier)]), 
+        retour === nothing ? Dict([]) : Dict(fn=>générerFRéponse(fn) for fn in retour if fn != "oublier")
     )
 end
 
@@ -182,7 +182,7 @@ function suivreUneFois(client::Client, adresseFonction::String, args::Dict, cond
     wait(cond)
 
     # Lorsque première réponse, annuler tout
-    retour["fOublier"]()
+    retour["oublier"]()
 
     résultat
 end
@@ -227,11 +227,11 @@ function donnéesÀTableau(données):: DataFrames.DataFrame
     DataFrames.DataFrame(données)
 end
 
-function obtDonnéesTableau(client::Client, idTableau::AbstractString, langues::Union{Vector{String}, Nothing} = nothing)
+function obtDonnéesTableauBd(client::Client, idBd::AbstractString, idTableau::AbstractString, langues::Union{Vector{String}, Nothing} = nothing)
     donnéesTableau = suivreUneFois(
         client, 
-        "tableaux.suivreDonnéesExportation", 
-        Dict([("idTableau", idTableau), ("langues", langues)]), 
+        "bds.tableaux.suivreDonnéesExportation", 
+        Dict([("idStructure", idBd), ("idTableau", idTableau), ("langues", langues)]), 
         attendreStable(1)
     )
     donnéesÀTableau(donnéesTableau["données"])

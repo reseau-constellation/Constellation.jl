@@ -5,27 +5,27 @@ include("../utils.jl")
 avecServeurTest() do port, codeSecret
     Constellation.avecClient(port, codeSecret) do client
         idBd = Constellation.action(client, "bds.créerBd", Dict([("licence", "ODbl-1_0")]))
-        idTableau = Constellation.action(client, "bds.ajouterTableauBd", Dict([("idBd", idBd)]))
+        idTableau = Constellation.action(client, "bds.ajouterTableau", Dict([("idBd", idBd)]))
         
         idVarPrécip = Constellation.action(
             client, "variables.créerVariable", Dict([("catégorie", "numérique")])
         )
         Constellation.action(
             client, 
-            "variables.sauvegarderNomsVariable", 
+            "variables.sauvegarderNoms", 
             Dict([("idVariable", idVarPrécip), ("noms", Dict([("fr", "Précipitation")]))])
         )
         idColPrécip = Constellation.action(
             client, 
-            "tableaux.ajouterColonneTableau", Dict([("idTableau", idTableau), ("idVariable", idVarPrécip)])
+            "bds.tableaux.ajouterColonne", Dict([("idStructure", idBd), ("idTableau", idTableau), ("idVariable", idVarPrécip)])
         )
         Constellation.action(
             client, 
-            "tableaux.ajouterÉlément", Dict([("idTableau", idTableau), ("vals", Dict([(idColPrécip, 12.3)]))])
+            "bds.tableaux.ajouterÉléments", Dict([("idStructure", idBd), ("idTableau", idTableau), ("éléments", [Dict([(idColPrécip, 12.3)])])])
         )
 
         # Sans spécifier la langue
-        donnéesTableau = Constellation.obtDonnéesTableau(client, idTableau)
+        donnéesTableau = Constellation.obtDonnéesTableauBd(client, idBd, idTableau)
 
         ## Créer un tableau de référence et assurer que les colonnes sont dans le bon ordre
         référenceTableau = DataFrames.DataFrame([Dict([(idColPrécip, 12.3)])])
@@ -41,10 +41,10 @@ avecServeurTest() do port, codeSecret
         # En spécifiant la langue
         Constellation.action(
             client, 
-            "variables.sauvegarderNomsVariable", 
+            "variables.sauvegarderNoms", 
             Dict([("idVariable", idVarPrécip), ("noms", Dict([("த", "மழை")]))])
         )
-        donnéesTableauLangue = Constellation.obtDonnéesTableau(client, idTableau, ["த", "fr"])
+        donnéesTableauLangue = Constellation.obtDonnéesTableauBd(client, idBd, idTableau, ["த", "fr"])
 
         ## Créer un tableau de référence et assurer que les colonnes sont dans le bon ordre
         référenceTableauLangue = DataFrames.DataFrame([Dict([("மழை", 12.3)])])
@@ -62,17 +62,17 @@ avecServeurTest() do port, codeSecret
         )
         idColTempé = Constellation.action(
             client, 
-            "tableaux.ajouterColonneTableau", Dict([("idTableau", idTableau), ("idVariable", idVarTempé)])
+            "bds.tableaux.ajouterColonne", Dict([("idStructure", idBd), ("idTableau", idTableau), ("idVariable", idVarTempé)])
         )
         x = Constellation.action(
             client, 
-            "tableaux.ajouterÉlément", Dict([
+            "bds.tableaux.ajouterÉléments", Dict([
                 ("idTableau", idTableau), 
-                ("vals", Dict([(idColPrécip, 4), (idColTempé, 14.5)]))
+                ("éléments", [Dict([(idColPrécip, 4), (idColTempé, 14.5)])])
             ])
         )
 
-        donnéesTableauVarSansNom = Constellation.obtDonnéesTableau(client, idTableau, ["த"])
+        donnéesTableauVarSansNom = Constellation.obtDonnéesTableauBd(client, idBd, idTableau, ["த"])
         
         ## Créer un tableau de référence et assurer que les colonnes sont dans le bon ordre
         référenceVarSansNom = DataFrames.DataFrame([
@@ -93,11 +93,11 @@ end
 
 avecServeurTest() do port, codeSecret
     Constellation.avecClient(port, codeSecret) do client
-        idCompte = Constellation.action(client, "obtIdCompte")
+        idCompte = Constellation.action(client, "compte.obtIdCompte")
 
         idNuée = Constellation.action(client, "nuées.créerNuée")
-        clefTableau = "tableau principal"
-        idTableau = Constellation.action(client, "nuées.ajouterTableauNuée", Dict([("idNuée", idNuée), ("clefTableau", clefTableau)]))
+        idTableau = "tableau principal"
+        Constellation.action(client, "nuées.ajouterTableau", Dict([("idStructure", idNuée), ("idTableau", idTableau)]))
 
         idVarPrécip = Constellation.action(
             client, "variables.créerVariable", Dict([("catégorie", "numérique")])
@@ -107,22 +107,22 @@ avecServeurTest() do port, codeSecret
         )
         Constellation.action(
             client, 
-            "variables.sauvegarderNomsVariable", 
+            "variables.sauvegarderNoms", 
             Dict([("idVariable", idVarPrécip), ("noms", Dict([("fr", "Précipitation"), ("த", "மழை")]))])
         )
         idColPrécip = Constellation.action(
             client, 
-            "nuées.ajouterColonneTableauNuée", Dict([("idTableau", idTableau), ("idVariable", idVarPrécip)])
+            "nuées.tableaux.ajouterColonne", Dict([("idStructure", idStructure), ("idTableau", idTableau), ("idVariable", idVarPrécip)])
         )
         idColTempé = Constellation.action(
             client, 
-            "nuées.ajouterColonneTableauNuée", Dict([("idTableau", idTableau), ("idVariable", idVarTempé)])
+            "nuées.tableaux.ajouterColonne", Dict([("idStructure", idStructure), ("idTableau", idTableau), ("idVariable", idVarTempé)])
         )
         sleep(2)
         
         schéma = Constellation.action(
             client, 
-            "nuées.générerSchémaBdNuée", Dict([("idNuée", idNuée), ("licence", "ODbl-1_0")])
+            "nuées.créerSchémaDeNuée", Dict([("idNuée", idNuée), ("licence", "ODbl-1_0")])
         )
         idBd = Constellation.action(
             client, 
@@ -130,13 +130,13 @@ avecServeurTest() do port, codeSecret
         )
         Constellation.action(
             client, 
-            "bds.ajouterÉlémentÀTableauParClef", 
+            "bds.tableaux.ajouterÉléments", 
             Dict([
-                ("idBd", idBd), ("clefTableau", clefTableau), ("vals", Dict([(idColTempé, 12.3), (idColPrécip, 4.5)]))
+                ("idStructure", idBd), ("idTableau", idTableau), ("éléments", [Dict([(idColTempé, 12.3), (idColPrécip, 4.5)])])
             ])
         )
 
-        donnéesRéseau = Constellation.obtDonnéesTableauNuée(client, idNuée, clefTableau, ["fr"])
+        donnéesRéseau = Constellation.obtDonnéesTableauNuée(client, idNuée, idTableau, ["fr"])
 
         ## Créer un tableau de référence et assurer que les colonnes sont dans le bon ordre
         référence = DataFrames.DataFrame([

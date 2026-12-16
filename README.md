@@ -31,11 +31,10 @@ pkg> add Constellation
 ```
 
 
-Vous devrez également installer Constellation elle-même, soit l'[interface graphique](https://réseau-constellation.ca/t%C3%A9l%C3%A9chargements) (le plus facile), soit par la ligne de commande (vous aurez besoin de [Node.js](https://nodejs.org/fr/) et [pnpm](https://pnpm.io/), si vous ne l'avez pas déjà):
+Vous devrez également installer Constellation elle-même, soit l'[interface graphique](https://réseau-constellation.ca/t%C3%A9l%C3%A9chargements) (le plus facile), soit par la ligne de commande (vous aurez besoin de [Node.js](https://nodejs.org/fr/) et [pnpm](https://pnpm.io/), si vous ne l'avez pas déjà) :
 
 ```sh
-$ npm add -g pnpm
-$ pnpm add -g @constl/ipa @constl/serveur
+$ pnpm add -g @constl/serveur
 ```
 
 Et voilà !
@@ -54,11 +53,11 @@ Constellation.avecServeur() do port, codeSecret
         # Écrire tout le reste de son code ici
 
         # Par exemple :
-        idCompte = Constellation.action(client, "obtIdCompte")
-        @test occursin("orbitdb", idCompte)
+        idCompte = Constellation.action(client, "compte.obtIdCompte")
+        @test occursin("/nébuleuse/compte/orbitdb", idCompte)
 
         idBd = Constellation.action(client, "bds.créerBd", Dict([("licence", "ODbl-1_0")]))
-        @test occursin("orbitdb", idBd)
+        @test occursin("/constl/bds/orbitdb", idBd)
     end
 end
 ```

@@ -8,43 +8,43 @@ avecServeurTest() do port, codeSecret
 
         résultatsRecherche = []
         réponse = Constellation.suivre(
-            client, "recherche.rechercherVariablesSelonNom", Dict([("nomVariable", "humidité"), ("nRésultatsDésirés", 3)])
+            client, "variables.recherche.selonNom", Dict([("nomVariable", "humidité"), ("n", 3)])
         ) do résultat
             résultatsRecherche = résultat
         end
 
         # Nos fonctions de contrôle
-        fOublier = réponse["fOublier"]
-        fChangerN = réponse["fChangerN"]
+        oublier = réponse["oublier"]
+        changerN = réponse["n"]
 
         # Détecter nouvelles variables
-        Constellation.action(client, "variables.sauvegarderNomsVariable", Dict([("idVariable", variables[1]), ("noms", Dict([("fr", "Humidite")]))]))
-        Constellation.action(client, "variables.sauvegarderNomsVariable", Dict([("idVariable", variables[2]), ("noms", Dict([("fr", "humidite")]))]))
+        Constellation.action(client, "variables.sauvegarderNoms", Dict([("idVariable", variables[1]), ("noms", Dict([("fr", "Humidite")]))]))
+        Constellation.action(client, "variables.sauvegarderNoms", Dict([("idVariable", variables[2]), ("noms", Dict([("fr", "humidite")]))]))
         
         sleep(2)
         @test [r["id"] for r in résultatsRecherche] == [variables[2], variables[1]]
 
         # Diminuer N
-        fChangerN(1)
+        changerN(1)
         sleep(1)
         @test length(résultatsRecherche) == 1
         @test résultatsRecherche[1]["id"] == variables[2]  # Le meilleur résultat devrait être retenu
 
         # Améliorer résultat recherche
-        Constellation.action(client, "variables.sauvegarderNomsVariable", Dict([("idVariable", variables[3]), ("noms", Dict([("fr", "humidité")]))]))
+        Constellation.action(client, "variables.sauvegarderNoms", Dict([("idVariable", variables[3]), ("noms", Dict([("fr", "humidité")]))]))
         sleep(2)
         @test résultatsRecherche[1]["id"] == variables[3]
 
         # Augmenter N
-        fChangerN(4)
+        changerN(4)
         sleep(1)
         @test length(résultatsRecherche) == 3
 
         # Arrêter le suivi
-        fOublier()
+        oublier()
 
         # Vérifier que les résultats ne sont plus réactifs
-        Constellation.action(client, "variables.sauvegarderNomsVariable", Dict([("idVariable", variables[4]), ("noms", Dict([("fr", "humidité")]))]))
+        Constellation.action(client, "variables.sauvegarderNoms", Dict([("idVariable", variables[4]), ("noms", Dict([("fr", "humidité")]))]))
         @test length(résultatsRecherche) == 3
 
     end

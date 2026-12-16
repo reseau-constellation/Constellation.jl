@@ -45,11 +45,14 @@ end
 
 function avecServeur(
     f::Function,
-    ;port::Int=0, 
-    exe::AbstractString="constl", 
+    ;port::Int=0,
+    exe::AbstractString="constl",
     dossier::AbstractString=""
 )
     (port, codeSecret, fermerServeur) = lancerServeur(port=port, exe=exe, dossier=dossier)
-    f(port, codeSecret)
-    fermerServeur()
+    try
+        f(port, codeSecret)
+    finally
+        fermerServeur()
+    end
 end

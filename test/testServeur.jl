@@ -23,6 +23,6 @@ end
 
 # Vérifier lancement du serveur et de client ensemble
 avecServeurEtClientTest() do client
-    idCompte = Constellation.action(client, "obtIdCompte")
-    @test occursin("orbitdb", idCompte)
+    idCompte = Constellation.action(client, "compte.obtIdCompte")
+    @test occursin("/nébuleuse/compte/orbitdb", idCompte)
 end
