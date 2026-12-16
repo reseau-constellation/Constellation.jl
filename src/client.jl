@@ -13,7 +13,7 @@ mutable struct Client
     codeSecret::String
     émetteur::Émetteur
     ws::WebSockets.WebSocket{Sockets.TCPSocket}
-    Client(;port, codeSecret, émetteur) = new(port, codeSecret, émetteur)
+    Client(; port, codeSecret, émetteur) = new(port, codeSecret, émetteur)
 end
 
 function avecClient(f::Function, port::Int)
@@ -21,9 +21,11 @@ function avecClient(f::Function, port::Int)
     avecClient(f, port, codeSecret)
 end
 function avecClient(f::Function, port::Int, codeSecret::String)
-    client = Client(;port=port, codeSecret=codeSecret, émetteur=Émetteur())
+    client = Client(; port = port, codeSecret = codeSecret, émetteur = Émetteur())
 
-    WebSockets.open(string("ws://localhost:", port, "?code=", HTTP.escapeuri(codeSecret))) do ws_client
+    WebSockets.open(
+        string("ws://localhost:", port, "?code=", HTTP.escapeuri(codeSecret)),
+    ) do ws_client
         client.ws = ws_client
         @async begin
             while true
@@ -34,26 +36,29 @@ function avecClient(f::Function, port::Int, codeSecret::String)
                     break
                 end
             end
-        end 
+        end
         f(client)
-    end;
+    end
 end
 
 function avecServeurEtClient(
-    f::Function
-    ;port::Int=0, 
-    exe::AbstractString="constl", 
-    dossier::AbstractString=""
+    f::Function;
+    port::Int = 0,
+    exe::AbstractString = "constl",
+    dossier::AbstractString = "",
 )
-    avecServeur(;port=port, exe=exe, dossier=dossier) do port, codeSecret
+    avecServeur(; port = port, exe = exe, dossier = dossier) do port, codeSecret
         avecClient(f, port, codeSecret)
     end
 end
 
 function demanderCodeSecret(port::Int)
-    idDemande = string("Julia ", String(rand())) 
-    réponse = HTTP.get(string("http://localhost:", port, "/demande/", requête); query=["id" => idDemande])
-    
+    idDemande = string("Julia ", String(rand()))
+    réponse = HTTP.get(
+        string("http://localhost:", port, "/demande/", requête);
+        query = ["id" => idDemande],
+    )
+
     String(réponse.body)
 end
 
@@ -61,9 +66,9 @@ function attendreRéponse(client::Client, idRequête::AbstractString, type::Abst
     cond = Condition()
 
     f(message) = begin
-        if message["idRequête"] == idRequête 
+        if message["idRequête"] == idRequête
             if message["type"] == "erreur"
-                notify(cond, message["erreur"], error=true)
+                notify(cond, message["erreur"], error = true)
             elseif message["type"] == type
                 oublierLorsque(client.émetteur, "message", f)
                 if "résultat" in keys(message)
@@ -81,7 +86,12 @@ function attendreRéponse(client::Client, idRequête::AbstractString, type::Abst
     cond
 end
 
-function suivreRéponse(f::Function, client::Client, idRequête::AbstractString, type::AbstractString)
+function suivreRéponse(
+    f::Function,
+    client::Client,
+    idRequête::AbstractString,
+    type::AbstractString,
+)
     function fMessage(message)
         if message["idRequête"] == idRequête && message["type"] == type
             f(message["données"])
@@ -89,7 +99,7 @@ function suivreRéponse(f::Function, client::Client, idRequête::AbstractString,
     end
 
     lorsque(client.émetteur, "message", fMessage)
-    
+
     () -> oublierLorsque(client.émetteur, "message", fMessage)
 end
 
@@ -97,12 +107,15 @@ function action(client::Client, adresseFonction::String, args::Dict)
     # Créer requète
     idRequête = string(UUIDs.uuid4())
     requète = Dict([
-        ("type", "action"), ("fonction", split(adresseFonction, ".")), ("args", args), ("idRequête", idRequête)
+        ("type", "action"),
+        ("fonction", split(adresseFonction, ".")),
+        ("args", args),
+        ("idRequête", idRequête),
     ])
 
     # Ajouter un écouteur au client
     prêt = attendreRéponse(client, idRequête, "action")
-    
+
     # Envoyer requète au client
     write(client.ws, JSON.json(requète))
 
@@ -115,26 +128,30 @@ function action(client::Client, adresseFonction::String)
 end
 
 function suivre(
-    f::Function, client::Client, adresseFonction::String, args::Dict, nomArgFonction::String="f"
+    f::Function,
+    client::Client,
+    adresseFonction::String,
+    args::Dict,
+    nomArgFonction::String = "f",
 )
     # Créer requète
     idRequête = string(UUIDs.uuid4())
     requète = Dict([
-        ("idRequête", idRequête), 
-        ("type", "suivre"), 
-        ("fonction", split(adresseFonction, ".")), 
+        ("idRequête", idRequête),
+        ("type", "suivre"),
+        ("fonction", split(adresseFonction, ".")),
         ("args", args),
-        ("nomArgFonction", nomArgFonction)
+        ("nomArgFonction", nomArgFonction),
     ])
-    
+
     # Créer écoute réponse suivrePrêt sur client
     suiviPrêt = attendreRéponse(client, idRequête, "suivrePrêt")
-    
+
     # Créer écoute réponse données sur client
     oublierÉcoute = suivreRéponse(client, idRequête, "suivre") do réponse
         f(réponse)
     end
-    
+
     # Envoyer requète au client
     write(client.ws, JSON.json(requète))
 
@@ -143,29 +160,39 @@ function suivre(
 
     # Rendre fonction oublier
     function oublier()
-        requèteOublier = Dict([
-            ("type", "retour"), ("idRequête", idRequête), ("fonction", "oublier")
-        ])
+        requèteOublier =
+            Dict([("type", "retour"), ("idRequête", idRequête), ("fonction", "oublier")])
         write(client.ws, JSON.json(requèteOublier))
         oublierÉcoute()
     end
 
-    function générerFRéponse(fn::AbstractString) 
+    function générerFRéponse(fn::AbstractString)
         function fRéponse(args)
-            requèteRéponse = Dict([("type", "retour"), ("idRequête", idRequête), ("fonction", fn), ("args", args)])
+            requèteRéponse = Dict([
+                ("type", "retour"),
+                ("idRequête", idRequête),
+                ("fonction", fn),
+                ("args", args),
+            ])
             write(client.ws, JSON.json(requèteRéponse))
         end
 
     end
 
     merge(
-        Dict([("oublier", oublier)]), 
-        retour === nothing ? Dict([]) : Dict(fn=>générerFRéponse(fn) for fn in retour if fn != "oublier")
+        Dict([("oublier", oublier)]),
+        retour === nothing ? Dict([]) :
+        Dict(fn=>générerFRéponse(fn) for fn in retour if fn != "oublier"),
     )
 end
 
 
-function suivreUneFois(client::Client, adresseFonction::String, args::Dict, condition::Function=x->true)
+function suivreUneFois(
+    client::Client,
+    adresseFonction::String,
+    args::Dict,
+    condition::Function = x->true,
+)
     # Créer variable pour recevoir le résultat
     résultat = nothing
     cond = Base.Event()
@@ -189,15 +216,15 @@ end
 
 function attendreStable(n::Int)
     cond = Base.Event()
-    déjàAppelé = false;
-    précédente = Dict([("val", "nothing")]);
+    déjàAppelé = false
+    précédente = Dict([("val", "nothing")])
 
     function attendre(val::Any)
-        if (déjàAppelé &&  val == JSON.string(précédente["val"])) 
+        if (déjàAppelé && val == JSON.string(précédente["val"]))
             return false
         end
-        déjàAppelé = true;
- 
+        déjàAppelé = true
+
         précédente["val"] = JSON.string(val)
         t = Timer((x::Timer)->notify(cond), n)
         wait(cond)
@@ -206,33 +233,26 @@ function attendreStable(n::Int)
     end
 end
 
-function donnéesÀTableau(données):: DataFrames.DataFrame
-    toutesLesColonnes = unique(
-        collect(
-            Iterators.flatten(
-                map(
-                    d -> collect(keys(d)),
-                    données,
-                )
-            )
-        )
-    )
-    foreach(
-        d -> foreach(
-            c -> if (!haskey(d, c)) d[c] = nothing end,
-            toutesLesColonnes,
-        ),
-        données,
-    )
+function donnéesÀTableau(données)::DataFrames.DataFrame
+    toutesLesColonnes =
+        unique(collect(Iterators.flatten(map(d -> collect(keys(d)), données))))
+    foreach(d -> foreach(c -> if (!haskey(d, c))
+        d[c] = nothing
+    end, toutesLesColonnes), données)
     DataFrames.DataFrame(données)
 end
 
-function obtDonnéesTableauBd(client::Client, idBd::AbstractString, idTableau::AbstractString, langues::Union{Vector{String}, Nothing} = nothing)
+function obtDonnéesTableauBd(
+    client::Client,
+    idBd::AbstractString,
+    idTableau::AbstractString,
+    langues::Union{Vector{String},Nothing} = nothing,
+)
     donnéesTableau = suivreUneFois(
-        client, 
-        "bds.tableaux.suivreDonnéesExportation", 
-        Dict([("idStructure", idBd), ("idTableau", idTableau), ("langues", langues)]), 
-        attendreStable(1)
+        client,
+        "bds.tableaux.suivreDonnéesExportation",
+        Dict([("idStructure", idBd), ("idTableau", idTableau), ("langues", langues)]),
+        attendreStable(1),
     )
     donnéesÀTableau(donnéesTableau["données"])
 end

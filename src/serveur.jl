@@ -1,13 +1,17 @@
 import JSON
 
-function obtVersionServeur(exe::AbstractString="constl")
+function obtVersionServeur(exe::AbstractString = "constl")
     readchomp(`$exe version`)
 end
 
 
-function lancerServeur(;port::Int=0, exe::AbstractString="constl", dossier::AbstractString="")
+function lancerServeur(;
+    port::Int = 0,
+    exe::AbstractString = "constl",
+    dossier::AbstractString = "",
+)
     commande = [exe, "lancer", "-m"]  # Activer mode communication machine avec `-m`
-    
+
     if port != 0
         push!(commande, "--port", string(port))
     end
@@ -15,8 +19,8 @@ function lancerServeur(;port::Int=0, exe::AbstractString="constl", dossier::Abst
         push!(commande, "--dossier", dossier)
     end
 
-    proc = open(Cmd(commande), read=true, write=true)
-    
+    proc = open(Cmd(commande), read = true, write = true)
+
     function fFermer()
         print(proc, "\n")
         while true
@@ -45,11 +49,13 @@ end
 
 function avecServeur(
     f::Function,
-    ;port::Int=0,
-    exe::AbstractString="constl",
-    dossier::AbstractString=""
+    ;
+    port::Int = 0,
+    exe::AbstractString = "constl",
+    dossier::AbstractString = "",
 )
-    (port, codeSecret, fermerServeur) = lancerServeur(port=port, exe=exe, dossier=dossier)
+    (port, codeSecret, fermerServeur) =
+        lancerServeur(port = port, exe = exe, dossier = dossier)
     try
         f(port, codeSecret)
     finally

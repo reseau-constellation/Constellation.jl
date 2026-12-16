@@ -17,7 +17,7 @@ end
 
 function avecServeurTest(f::Function)
     Base.Filesystem.mktempdir() do dossier
-        Constellation.avecServeur(dossier=dossier) do port, codeSecret
+        Constellation.avecServeur(dossier = dossier) do port, codeSecret
             f(port, codeSecret)
         end
     end
@@ -25,7 +25,7 @@ end
 
 function avecServeurEtClientTest(f::Function)
     Base.Filesystem.mktempdir() do dossier
-        Constellation.avecServeurEtClient(dossier=dossier) do client
+        Constellation.avecServeurEtClient(dossier = dossier) do client
             f(client)
         end
     end
