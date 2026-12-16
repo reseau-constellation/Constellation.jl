@@ -15,10 +15,10 @@ Notez le numéro du port ; vous devrez le passer au client Julia.
 Vous pouvez également lancer un serveur à partir d'un processus Julia :
 
 ```julia
-(port, codeSecret, fFermerServeur) = Constellation.lancerServeur()
+(port, codeSecret, fermerServeur) = Constellation.lancerServeur()
 
 # Lorsque vous en avez assez vu :
-fFermerServeur()
+fermerServeur()
 ```
 
 ## Lancer un nœud éphémère

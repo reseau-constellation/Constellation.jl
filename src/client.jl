@@ -31,7 +31,9 @@ function avecClient(f::Function, port::Int, codeSecret::String)
             while true
                 data, success = WebSockets.readguarded(ws_client)
                 if success
-                    émettre(client.émetteur, "message", JSON.parse(String(data)))
+                    données_dict = Dict{String, Any}()
+                    JSON.parse!(String(data), données_dict)
+                    émettre(client.émetteur, "message", données_dict)
                 else
                     break
                 end
@@ -46,8 +48,9 @@ function avecServeurEtClient(
     port::Int = 0,
     exe::AbstractString = "constl",
     dossier::AbstractString = "",
+    mode::AbstractString="prod"
 )
-    avecServeur(; port = port, exe = exe, dossier = dossier) do port, codeSecret
+    avecServeur(; port = port, exe = exe, dossier = dossier, mode = mode) do port, codeSecret
         avecClient(f, port, codeSecret)
     end
 end
@@ -234,12 +237,24 @@ function attendreStable(n::Int)
 end
 
 function donnéesÀTableau(données)::DataFrames.DataFrame
+    données = deepcopy(données)
     toutesLesColonnes =
         unique(collect(Iterators.flatten(map(d -> collect(keys(d)), données))))
     foreach(d -> foreach(c -> if (!haskey(d, c))
         d[c] = nothing
     end, toutesLesColonnes), données)
     DataFrames.DataFrame(données)
+end
+
+function donnéesNuéesÀTableau(données)::DataFrames.DataFrame
+    données = deepcopy(données)
+    toutesLesColonnes =
+        unique(collect(Iterators.flatten(map(d -> collect(keys(d["données"]["données"])), données))))
+    donnéesPourTableau = map(d -> merge!(d["données"]["données"], Dict([("auteurs", d["auteurs"]), ("idBd", d["idBd"])])), données)
+    foreach(d -> foreach(c -> if (!haskey(d, c))
+        d[c] = nothing
+    end, toutesLesColonnes), donnéesPourTableau)
+    DataFrames.DataFrame(donnéesPourTableau)
 end
 
 function obtDonnéesTableauBd(
@@ -267,8 +282,8 @@ function obtDonnéesTableauNuée(
         client,
         "nuées.tableaux.suivreDonnéesExportation",
         Dict([("idStructure", idNuée), ("idTableau", idTableau), ("langues", langues)]),
-        attendreStable(1),
+        attendreStable(2),
     )
 
-    donnéesÀTableau(donnéesNuée["données"])
+    donnéesNuéesÀTableau(donnéesNuée["données"])
 end

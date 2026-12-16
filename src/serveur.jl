@@ -9,8 +9,9 @@ function lancerServeur(;
     port::Int = 0,
     exe::AbstractString = "constl",
     dossier::AbstractString = "",
+    mode::AbstractString = "prod"
 )
-    commande = [exe, "lancer", "-m"]  # Activer mode communication machine avec `-m`
+    commande = [exe, "lancer", "-m", "--mode", mode]  # Activer mode communication machine avec `-m`
 
     if port != 0
         push!(commande, "--port", string(port))
@@ -21,7 +22,7 @@ function lancerServeur(;
 
     proc = open(Cmd(commande), read = true, write = true)
 
-    function fFermer()
+    function fermer()
         print(proc, "\n")
         while true
             sortie = readline(proc)
@@ -40,7 +41,7 @@ function lancerServeur(;
             if (message["type"] == "NŒUD PRÊT")
                 portFinal = message["port"]
                 codeSecret = message["codeSecret"]
-                return (portFinal, codeSecret, fFermer)
+                return (portFinal, codeSecret, fermer)
             end
         end
     end
@@ -53,9 +54,10 @@ function avecServeur(
     port::Int = 0,
     exe::AbstractString = "constl",
     dossier::AbstractString = "",
+    mode::AbstractString = "prod",
 )
     (port, codeSecret, fermerServeur) =
-        lancerServeur(port = port, exe = exe, dossier = dossier)
+        lancerServeur(port = port, exe = exe, dossier = dossier, mode = mode)
     try
         f(port, codeSecret)
     finally
