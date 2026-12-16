@@ -1,5 +1,8 @@
-using Constellation
-using Test
+include("utils.jl")
+
+using Test, Constellation
+using .UtilsTests
+
 @testset "Constellation.jl" begin
 
     @testset "Serveur" begin

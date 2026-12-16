@@ -1,6 +1,4 @@
-import DataFrames
-
-include("../utils.jl")
+using DataFrames
 
 avecServeurTest() do port, codeSecret
     Constellation.avecClient(port, codeSecret) do client

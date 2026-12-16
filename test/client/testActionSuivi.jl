@@ -1,5 +1,3 @@
-include("../utils.jl")
-
 avecServeurTest() do port, codeSecret
     Constellation.avecClient(port, codeSecret) do client
 

@@ -1,5 +1,3 @@
-include("utils.jl")
-
 # Vérifier obtention de la version du serveur
 version = Constellation.obtVersionServeur()
 @test versionValide(version)
@@ -17,12 +15,12 @@ Base.Filesystem.mktempdir() do dossier
     Constellation.avecServeur(dossier = dossier) do port, codeSecret
         @test isa(port, Int)
         @test isa(codeSecret, String)
-        attendreDossierExiste(dossier)
+        UtilsTests.attendreDossierExiste(dossier)
     end
 end
 
 # Vérifier lancement du serveur et de client ensemble
-avecServeurEtClientTest() do client
+UtilsTests.avecServeurEtClientTest() do client
     idCompte = Constellation.action(client, "compte.obtIdCompte")
     @test occursin("/nébuleuse/compte/orbitdb", idCompte)
 end
