@@ -185,7 +185,12 @@ avecServeurTest() do port, codeSecret
 
         ## Créer un tableau de référence et assurer que les colonnes sont dans le bon ordre
         référence = DataFrames.DataFrame([
-            Dict([("auteurs", [idCompte]), ("idBd", idBd), ("Précipitation", 4.5), (idColTempé, 12.3)]),
+            Dict([
+                ("auteurs", [idCompte]),
+                ("idBd", idBd),
+                ("Précipitation", 4.5),
+                (idColTempé, 12.3),
+            ]),
         ])
 
         DataFrames.select!(donnéesRéseau, circshift(names(référence), 1))

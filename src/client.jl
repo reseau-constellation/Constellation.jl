@@ -31,7 +31,7 @@ function avecClient(f::Function, port::Int, codeSecret::String)
             while true
                 data, success = WebSockets.readguarded(ws_client)
                 if success
-                    données_dict = Dict{String, Any}()
+                    données_dict = Dict{String,Any}()
                     JSON.parse!(String(data), données_dict)
                     émettre(client.émetteur, "message", données_dict)
                 else
@@ -48,9 +48,14 @@ function avecServeurEtClient(
     port::Int = 0,
     exe::AbstractString = "constl",
     dossier::AbstractString = "",
-    mode::AbstractString="prod"
+    mode::AbstractString = "prod",
 )
-    avecServeur(; port = port, exe = exe, dossier = dossier, mode = mode) do port, codeSecret
+    avecServeur(;
+        port = port,
+        exe = exe,
+        dossier = dossier,
+        mode = mode,
+    ) do port, codeSecret
         avecClient(f, port, codeSecret)
     end
 end
@@ -248,9 +253,18 @@ end
 
 function donnéesNuéesÀTableau(données)::DataFrames.DataFrame
     données = deepcopy(données)
-    toutesLesColonnes =
-        unique(collect(Iterators.flatten(map(d -> collect(keys(d["données"]["données"])), données))))
-    donnéesPourTableau = map(d -> merge!(d["données"]["données"], Dict([("auteurs", d["auteurs"]), ("idBd", d["idBd"])])), données)
+    toutesLesColonnes = unique(
+        collect(
+            Iterators.flatten(map(d -> collect(keys(d["données"]["données"])), données)),
+        ),
+    )
+    donnéesPourTableau = map(
+        d -> merge!(
+            d["données"]["données"],
+            Dict([("auteurs", d["auteurs"]), ("idBd", d["idBd"])]),
+        ),
+        données,
+    )
     foreach(d -> foreach(c -> if (!haskey(d, c))
         d[c] = nothing
     end, toutesLesColonnes), donnéesPourTableau)

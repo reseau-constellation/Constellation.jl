@@ -9,7 +9,7 @@ function lancerServeur(;
     port::Int = 0,
     exe::AbstractString = "constl",
     dossier::AbstractString = "",
-    mode::AbstractString = "prod"
+    mode::AbstractString = "prod",
 )
     commande = [exe, "lancer", "-m", "--mode", mode]  # Activer mode communication machine avec `-m`
 
