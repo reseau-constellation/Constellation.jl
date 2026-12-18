@@ -83,7 +83,7 @@ avecServeurTest() do port, codeSecret
                 ("idVariable", idVarTempé),
             ]),
         )
-        x = Constellation.action(
+        Constellation.action(
             client,
             "bds.tableaux.ajouterÉléments",
             Dict([
