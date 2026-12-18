@@ -157,7 +157,12 @@ function suivre(
 
     # Créer écoute réponse données sur client
     oublierÉcoute = suivreRéponse(client, idRequête, "suivre") do réponse
-        f(réponse)
+        # À faire : en apprendre plus sur les tâches en Julia et puis s'assurer que toutes
+        # les tâches ont complété lorsque `oublierÉcoute()` est résolu
+        t = @task begin
+            f(réponse)
+        end
+        schedule(t)
     end
 
     # Envoyer requète au client
