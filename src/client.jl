@@ -209,11 +209,17 @@ function suivreUneFois(
     # Créer variable pour recevoir le résultat
     résultat = nothing
     cond = Base.Event()
+    résolu = false
 
     # Appeler suivre
     retour = suivre(client, adresseFonction, args) do données
-        résultat = données
+        if résolu 
+            return
+        end
+
         if condition(données)
+            résultat = données
+            résolu = true
             notify(cond)
         end
     end
