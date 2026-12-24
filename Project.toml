@@ -1,6 +1,6 @@
 name = "Constellation"
 uuid = "12cd0da3-566c-4730-bd56-a37e9f18d9f8"
-version = "1.2.0"
+version = "1.3.0"
 authors = ["Julien Jean Malard-Adam <julien.malard@mail.mcgill.ca> et al."]
 
 [deps]
